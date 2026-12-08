@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic Command Center — Central Study Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e32',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for sleekness */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.3);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.5);
+        }
+        
+        /* Glassmorphism utilities */
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Range slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            margin-top: -5px;
+            background-color: #6366f1;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* 3D Flashcard Flip Animation */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-950/80 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/20">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">Academic Command Center</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 hidden sm:block">Curriculum Launcher & Mastery Telemetry</p>
+                </div>
+            </div>
+
+            <!-- Global Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Toggle Quick Study Drawer (Mobile/Tablet & Desktop shortcut) -->
+                <button onclick="toggleStudyDrawer()" id="drawer-toggle-btn" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/10 dark:text-indigo-300 dark:hover:bg-indigo-500/20 border border-indigo-200/60 dark:border-indigo-500/30 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <span class="hidden md:inline">Focus & Tools</span>
+                    <span id="mini-timer-badge" class="font-mono text-xs bg-indigo-600 text-white px-1.5 py-0.5 rounded-md">25:00</span>
+                </button>
+
+                <!-- Add App Button -->
+                <button onclick="openAddAppModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span>New Study App</span>
+                </button>
+
+                <!-- Backup Menu Button -->
+                <div class="relative">
+                    <button onclick="toggleBackupMenu()" title="Data Backup & Restore" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/>
+                        </svg>
+                    </button>
+                    <!-- Dropdown -->
+                    <div id="backup-dropdown" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl py-2 z-50">
+                        <div class="px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Hub Data Persistence</div>
+                        <button onclick="exportDataJSON()" class="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-700 dark:text-slate-200">
+                            <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Export JSON Backup
+                        </button>
+                        <label class="w-full text-left px-3.5 py-2 text-sm hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2.5 text-slate-700 dark:text-slate-200 cursor-pointer">
+                            <svg class="w-4 h-4 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            Import JSON Backup
+                            <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importDataJSON(event)">
+                        </label>
+                        <div class="my-1 border-t border-slate-100 dark:border-slate-800"></div>
+                        <button onclick="openResetConfirmModal()" class="w-full text-left px-3.5 py-2 text-sm hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Reset Default Curriculum
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" title="Toggle Light/Dark Mode" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition">
+                    <svg id="theme-icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <svg id="theme-icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Wrapper -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-8">
+        
+        <!-- Left / Main Dashboard Column -->
+        <main class="flex-1 min-w-0 space-y-6">
+            
+            <!-- Telemetry Overview Cards -->
+            <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+                        <span>Overall Mastery</span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="stat-avg-mastery" class="text-2xl sm:text-3xl font-bold tracking-tight">0%</span>
+                        <span class="text-xs text-emerald-600 dark:text-emerald-400 font-medium">cumulative</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                        <div id="stat-avg-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+                        <span>Study Studios</span>
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="stat-total-apps" class="text-2xl sm:text-3xl font-bold tracking-tight">0</span>
+                        <span id="stat-linked-apps" class="text-xs text-slate-500 dark:text-slate-400">0 linked</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 truncate">4 Core Subject Tracks</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+                        <span>Exam Prep Mode</span>
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="stat-exam-prep" class="text-2xl sm:text-3xl font-bold tracking-tight">0</span>
+                        <span class="text-xs text-amber-600 dark:text-amber-400 font-medium">high priority</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 truncate">Active final review</p>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium">
+                        <span>Focus Sessions</span>
+                        <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span id="stat-pomodoros" class="text-2xl sm:text-3xl font-bold tracking-tight">0</span>
+                        <span class="text-xs text-purple-600 dark:text-purple-400 font-medium">completed</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-2 truncate" id="stat-focus-mins">0 mins logged today</p>
+                </div>
+            </section>
+
+            <!-- Search & Subject Filter Controls -->
+            <section class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-white dark:bg-slate-900/90 p-3.5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                <!-- Category Pills -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 no-scrollbar" id="subject-filters">
+                    <button data-filter="All" class="filter-pill active px-3 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-indigo-600 text-white shadow-sm">
+                        All Subjects
+                    </button>
+                    <button data-filter="Humanities & History" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        Humanities & History
+                    </button>
+                    <button data-filter="Physics" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        Physics
+                    </button>
+                    <button data-filter="Mathematics" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        Mathematics
+                    </button>
+                    <button data-filter="English & Literature" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        English & Literature
+                    </button>
+                    <button data-filter="SAT / English & Vocabulary" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-medium transition whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                        SAT / Vocabulary
+                    </button>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-64 shrink-0">
+                    <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Search topics, authors, units..." class="w-full pl-9 pr-8 py-1.5 text-sm rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Study App Cards Grid -->
+            <section id="apps-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Cards dynamically rendered via JavaScript -->
+            </section>
+
+            <!-- Empty Search State -->
+            <div id="empty-state" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800 bg-white/50 dark:bg-slate-900/30">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto text-slate-400 mb-3">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="text-base font-semibold">No matching study studios found</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">Try clearing your search query or switching subject filters, or add a new study app to your hub.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition">Reset Filters</button>
+            </div>
+        </main>
+
+        <!-- Right Sidebar / Drawer: Quick Study Tools -->
+        <aside id="study-tools-sidebar" class="w-full lg:w-96 shrink-0 space-y-5">
+            
+            <!-- Exam Countdown Widget -->
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white border border-indigo-500/30 shadow-lg relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 bg-indigo-500/20 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="flex items-start justify-between gap-2 relative z-10">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+                            Target Milestone
+                        </span>
+                        <h2 id="exam-title-display" class="font-bold text-base mt-2 leading-snug">5-Hour Humanities Cumulative Final</h2>
+                    </div>
+                    <button onclick="openEditExamModal()" title="Edit Target Exam" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-indigo-200 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                    </button>
+                </div>
+                
+                <div class="grid grid-cols-3 gap-2 mt-4 text-center relative z-10">
+                    <div class="bg-white/5 border border-white/10 rounded-xl py-2 px-1">
+                        <div id="cd-days" class="font-mono text-xl font-bold text-white">--</div>
+                        <div class="text-[10px] uppercase tracking-wider text-indigo-300">Days</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-xl py-2 px-1">
+                        <div id="cd-hours" class="font-mono text-xl font-bold text-white">--</div>
+                        <div class="text-[10px] uppercase tracking-wider text-indigo-300">Hours</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/10 rounded-xl py-2 px-1">
+                        <div id="cd-mins" class="font-mono text-xl font-bold text-white">--</div>
+                        <div class="text-[10px] uppercase tracking-wider text-indigo-300">Mins</div>
+                    </div>
+                </div>
+                <p id="exam-date-subtitle" class="text-[11px] text-indigo-300/80 mt-3 flex items-center justify-between">
+                    <span>King's Meadow Opps 1–9 & 12</span>
+                    <span id="exam-date-label"></span>
+                </p>
+            </div>
+
+            <!-- Pomodoro Focus Timer -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-sm flex items-center gap-2">
+                        <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Deep Focus Timer
+                    </h3>
+                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-[11px] font-medium">
+                        <button onclick="setTimerPreset(25, 5, 'standard')" id="preset-standard" class="px-2 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300 font-semibold transition">25/5</button>
+                        <button onclick="setTimerPreset(50, 10, 'marathon')" id="preset-marathon" class="px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">50/10 Exam</button>
+                    </div>
+                </div>
+
+                <div class="text-center py-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/60 dark:border-slate-800/80">
+                    <div id="timer-phase-label" class="text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1">Focus Session</div>
+                    <div id="timer-display" class="font-mono text-4xl font-bold tracking-tight text-slate-900 dark:text-white">25:00</div>
+                    <div class="flex items-center justify-center gap-2 mt-4">
+                        <button onclick="toggleTimer()" id="timer-start-btn" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition flex items-center gap-1.5">
+                            <svg id="timer-play-icon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                            <span id="timer-btn-text">Start Focus</span>
+                        </button>
+                        <button onclick="resetTimer()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+                            Reset
+                        </button>
+                        <button onclick="switchTimerPhase()" title="Switch Focus/Break" class="p-1.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Daily Study Checklist -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-bold text-sm flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                        Study Session Checklist
+                    </h3>
+                    <span id="checklist-counter" class="text-xs font-mono text-slate-500 dark:text-slate-400">0/0</span>
+                </div>
+
+                <form onsubmit="addChecklistItem(event)" class="flex gap-2 mb-3">
+                    <input type="text" id="new-task-input" placeholder="Add study objective..." class="flex-1 px-3 py-1.5 text-xs rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-transparent focus:border-indigo-500 focus:bg-white dark:focus:bg-slate-950 focus:outline-none transition">
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold hover:opacity-90 transition">Add</button>
+                </form>
+
+                <ul id="checklist-items" class="space-y-2 max-h-52 overflow-y-auto pr-1">
+                    <!-- Rendered dynamically -->
+                </ul>
+            </div>
+
+            <!-- Rocketbook / Quick Scratchpad -->
+            <div class="p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <h3 class="font-bold text-sm flex items-center gap-2">
+                        <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        Rocketbook & Scratchpad Sync
+                    </h3>
+                    <div class="flex items-center gap-1.5">
+                        <span id="notes-saved-indicator" class="text-[10px] text-emerald-500 font-medium opacity-0 transition-opacity">Saved</span>
+                        <button onclick="copyScratchpad()" title="Copy Notes to Clipboard" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 transition">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Paste OCR transcriptions, teacher-held items, or quick formulas here.</p>
+                <textarea id="scratchpad-textarea" rows="5" placeholder="• Review Peace of Westphalia (1648) sovereignty shift...&#10;• Verify significant figures on Lab 4 velocity table...&#10;• Check Purdue OWL block quote indentation..." class="w-full p-3 text-xs leading-relaxed rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 focus:border-indigo-500 focus:outline-none resize-y font-sans"></textarea>
+            </div>
+
+        </aside>
+    </div>
+
+    <!-- MODAL: Add / Edit Study App -->
+    <div id="app-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 glass-panel">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl transform transition-all max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 id="modal-title" class="text-lg font-bold">Configure Study Studio</h3>
+                <button onclick="closeAppModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="app-form" onsubmit="saveAppForm(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="form-app-id">
+                
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Studio Title *</label>
+                    <input type="text" id="form-title" required placeholder="e.g., Modernity Final Studio" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Subject Category *</label>
+                        <select id="form-subject" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="Humanities & History">Humanities & History</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="English & Literature">English & Literature</option>
+                            <option value="SAT / English & Vocabulary">SAT / English & Vocabulary</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Current Status</label>
+                        <select id="form-status" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                            <option value="Exam Prep">Exam Prep</option>
+                            <option value="Active">Active</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">
+                        Web App / Gemini Canvas URL
+                    </label>
+                    <div class="relative">
+                        <input type="url" id="form-url" placeholder="https://gemini.google.com/share/... or local file URL" class="w-full pl-9 pr-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none font-mono text-xs">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    </div>
+                    <p class="text-[11px] text-slate-400 mt-1">Paste your shared Canvas link or hosted web app URL to enable 1-click launching.</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Current Mastery Level</label>
+                        <span id="form-mastery-val" class="text-xs font-mono font-bold text-indigo-500">50%</span>
+                    </div>
+                    <input type="range" id="form-mastery" min="0" max="100" value="50" oninput="document.getElementById('form-mastery-val').textContent = this.value + '%'" class="w-full bg-slate-200 dark:bg-slate-800 rounded-lg">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Curriculum Scope & Description</label>
+                    <textarea id="form-description" rows="3" placeholder="Topics, chapters, modules, and study tools included..." class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Study Features / Tags (comma-separated)</label>
+                    <input type="text" id="form-tags" placeholder="Flashcards, Exam Simulator, Interactive Charts" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" id="delete-app-btn" onclick="deleteCurrentApp()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50 transition">
+                        Delete Studio
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button type="button" onclick="closeAppModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cancel</button>
+                        <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/20 transition">Save Studio</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Edit Target Exam Countdown -->
+    <div id="exam-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 glass-panel">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <h3 class="text-base font-bold">Configure Exam Countdown</h3>
+                <button onclick="closeExamModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <form onsubmit="saveExamSettings(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Exam Name</label>
+                    <input type="text" id="exam-name-input" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Subtitle / Scope</label>
+                    <input type="text" id="exam-sub-input" class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Exam Date & Time</label>
+                    <input type="datetime-local" id="exam-datetime-input" required class="w-full px-3.5 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeExamModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white">Update Target</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Reset Confirmation (Replaces confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 glass-panel">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-rose-600 dark:text-rose-400">Reset Curriculum Data?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">This will restore the default study studios, checklist, and mastery bars. Any custom URLs not exported will be overwritten.</p>
+            <div class="flex justify-end gap-2 mt-5">
+                <button onclick="closeResetConfirmModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Cancel</button>
+                <button onclick="executeResetData()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white">Yes, Reset Hub</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Built-In Definition-First SAT Vocab Flashcard Studio -->
+    <div id="vocab-studio-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 glass-panel">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto">
+            
+            <!-- Studio Header -->
+            <div class="flex items-start sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                            PrepScholar Style
+                        </span>
+                        <span id="vocab-mastery-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                            0% Mastered
+                        </span>
+                    </div>
+                    <h3 class="text-lg sm:text-xl font-bold mt-1.5">Weekly SAT Vocabulary Flashcards</h3>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openBulkVocabModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25 border border-indigo-200/60 dark:border-indigo-500/30 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Bulk Import / Manage</span>
+                    </button>
+                    <button onclick="closeVocabStudio()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls Bar: Direction Toggle, Filter & Shuffle -->
+            <div class="flex flex-wrap items-center justify-between gap-2 py-3.5 border-b border-slate-100 dark:border-slate-800/70">
+                <!-- Direction Toggle -->
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
+                    <button onclick="setVocabDirection('def-first')" id="dir-def-first" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-semibold shadow-sm transition">
+                        Definition → Term
+                    </button>
+                    <button onclick="setVocabDirection('term-first')" id="dir-term-first" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition">
+                        Term → Definition
+                    </button>
+                </div>
+
+                <!-- Deck Filter & Shuffle -->
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
+                        <button onclick="setVocabFilter('all')" id="vfilter-all" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm transition">
+                            All (<span id="vcount-all">0</span>)
+                        </button>
+                        <button onclick="setVocabFilter('review')" id="vfilter-review" class="px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition">
+                            Needs Review (<span id="vcount-review">0</span>)
+                        </button>
+                    </div>
+                    <button onclick="shuffleVocabDeck()" title="Shuffle Deck" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive 3D Flashcard Stage -->
+            <div class="my-5">
+                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-2 px-1">
+                    <span id="vocab-card-counter" class="font-mono font-semibold">Card 1 of 20</span>
+                    <span id="vocab-card-status-badge" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-300">Needs Review</span>
+                </div>
+
+                <div onclick="flipVocabCard()" class="perspective-1000 w-full h-64 sm:h-72 cursor-pointer select-none group">
+                    <div id="vocab-card-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        
+                        <!-- FRONT FACE -->
+                        <div class="absolute inset-0 backface-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-indigo-50/40 dark:from-slate-950 dark:to-indigo-950/30 border-2 border-slate-200/90 dark:border-slate-800 group-hover:border-indigo-400/70 dark:group-hover:border-indigo-500/60 p-6 sm:p-8 flex flex-col justify-between shadow-inner">
+                            <div class="flex items-center justify-between">
+                                <span id="vocab-front-label" class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Definition Prompt</span>
+                                <span id="vocab-front-pos" class="text-xs font-mono italic text-slate-400">adjective</span>
+                            </div>
+                            <div class="my-auto text-center px-2">
+                                <p id="vocab-front-text" class="text-lg sm:text-2xl font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                                    Loading...
+                                </p>
+                            </div>
+                            <div class="text-center text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+                                <span>Click card or press</span>
+                                <kbd class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 font-mono text-[10px]">Space</kbd>
+                                <span>to reveal target term</span>
+                            </div>
+                        </div>
+
+                        <!-- BACK FACE -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 text-white border-2 border-indigo-500/50 p-6 sm:p-8 flex flex-col justify-between shadow-xl">
+                            <div class="flex items-center justify-between">
+                                <span id="vocab-back-label" class="text-[11px] font-bold uppercase tracking-widest text-indigo-300">Target SAT Term</span>
+                                <span id="vocab-back-pos" class="text-xs font-mono italic text-indigo-300/80">adjective</span>
+                            </div>
+                            <div class="my-auto text-center px-2 space-y-3">
+                                <h4 id="vocab-back-main" class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+                                    Term
+                                </h4>
+                                <p id="vocab-back-example" class="text-xs sm:text-sm text-indigo-200/90 italic max-w-xl mx-auto leading-relaxed">
+                                    "Example sentence appears here."
+                                </p>
+                            </div>
+                            <div class="text-center text-[11px] text-indigo-300/70">
+                                Rate your recall below to update mastery telemetry
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation & Mastery Rating Footer -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+                <!-- Prev / Next -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-start">
+                    <button onclick="prevVocabCard()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                        <span>Prev</span>
+                    </button>
+                    <button onclick="flipVocabCard()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 transition">
+                        Flip Card
+                    </button>
+                    <button onclick="nextVocabCard()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+                        <span>Next</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+
+                <!-- Mastery Rating Buttons -->
+                <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                    <button onclick="markVocabCardStatus(false)" class="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition">
+                        1 · Needs Review
+                    </button>
+                    <button onclick="markVocabCardStatus(true)" class="flex-1 sm:flex-initial px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm shadow-emerald-600/20 transition">
+                        2 · Mastered ✓
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: Bulk Import / Manage Weekly SAT Vocabulary -->
+    <div id="bulk-vocab-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/80 glass-panel">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                    <h3 class="text-base font-bold">Bulk Import Weekly SAT Vocabulary</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Paste your PrepScholar worksheet list to replace or append to your deck.</p>
+                </div>
+                <button onclick="closeBulkVocabModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="space-y-4 mt-4">
+                <div class="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/70 dark:border-indigo-500/20 text-xs text-slate-700 dark:text-slate-300 space-y-1">
+                    <div class="font-semibold text-indigo-700 dark:text-indigo-300">Supported Formats (One word per line):</div>
+                    <div class="font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                        • Definition | Term | Part of Speech (optional)<br>
+                        • Term - Definition<br>
+                        • Term: Definition
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Paste Weekly Word List</label>
+                        <select id="bulk-import-format" class="text-xs rounded-lg bg-slate-100 dark:bg-slate-800 px-2 py-1 border border-slate-200 dark:border-slate-700 focus:outline-none">
+                            <option value="def-term">Definition | Term (Default)</option>
+                            <option value="term-def">Term - Definition</option>
+                        </select>
+                    </div>
+                    <textarea id="bulk-vocab-textarea" rows="7" placeholder="to become less intense or widespread | abate | verb&#10;a departure from what is normal or expected | aberration | noun&#10;to support or strengthen | bolster | verb" class="w-full p-3 text-xs font-mono rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="resetDefaultVocabDeck()" class="px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Restore 20 PrepScholar Starter Words
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="processBulkVocabImport('append')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 transition">
+                            Append to Deck
+                        </button>
+                        <button type="button" onclick="processBulkVocabImport('replace')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition">
+                            Replace Deck
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DEFAULT CURRICULUM DATA & STATE
+        // ==========================================
+        const STORAGE_KEY = 'academic_command_center_v1';
+
+        const DEFAULT_SAT_VOCAB = [
+            { id: 'v1', term: 'abate', pos: 'verb', definition: 'To become less intense, severe, or widespread; to subside.', example: 'The storm finally began to abate after three hours of torrential rain.', mastered: true },
+            { id: 'v2', term: 'aberration', pos: 'noun', definition: 'A departure from what is normal, usual, or expected, typically an unwelcome one.', example: 'The unusually cold weather in May was considered a climatic aberration.', mastered: true },
+            { id: 'v3', term: 'bolster', pos: 'verb', definition: 'To support, strengthen, or prop up an argument, structure, or morale.', example: 'She gathered additional primary sources to bolster her thesis statement.', mastered: true },
+            { id: 'v4', term: 'capricious', pos: 'adjective', definition: 'Given to sudden and unaccountable changes of mood or behavior; unpredictable.', example: 'The capricious spring weather made planning an outdoor event difficult.', mastered: false },
+            { id: 'v5', term: 'corroborate', pos: 'verb', definition: 'To confirm or give support to a statement, theory, or finding with evidence.', example: 'Independent witnesses were able to corroborate the scientist’s experimental results.', mastered: true },
+            { id: 'v6', term: 'deference', pos: 'noun', definition: 'Humble submission and respectful regard for the judgment or authority of another.', example: 'He spoke softly in deference to the solemn atmosphere of the library.', mastered: false },
+            { id: 'v7', term: 'enervate', pos: 'verb', definition: 'To cause someone to feel drained of energy or vitality; to weaken.', example: 'The oppressive afternoon humidity seemed to enervate the entire crew.', mastered: false },
+            { id: 'v8', term: 'ephemeral', pos: 'adjective', definition: 'Lasting for a very short time; transitory.', example: 'Fame in the digital age can often prove remarkably ephemeral.', mastered: true },
+            { id: 'v9', term: 'equivocal', pos: 'adjective', definition: 'Open to more than one interpretation; ambiguous or intentionally vague.', example: 'The spokesperson gave an equivocal answer to avoid committing to a policy.', mastered: false },
+            { id: 'v10', term: 'fastidious', pos: 'adjective', definition: 'Very attentive to and concerned about accuracy and detail; hard to please.', example: 'The lab instructor was fastidious about recording significant figures properly.', mastered: true },
+            { id: 'v11', term: 'gregarious', pos: 'adjective', definition: 'Fond of company; sociable and outgoing.', example: 'Her gregarious personality made her the natural host of every study group.', mastered: true },
+            { id: 'v12', term: 'iconoclast', pos: 'noun', definition: 'A person who attacks or criticizes cherished beliefs or established institutions.', example: 'The philosopher was viewed as an iconoclast for questioning traditional orthodoxy.', mastered: false },
+            { id: 'v13', term: 'laconic', pos: 'adjective', definition: 'Using very few words; concise to the point of seeming blunt or mysterious.', example: 'His laconic reply of "Perhaps" left the committee unsure of his intentions.', mastered: false },
+            { id: 'v14', term: 'magnanimous', pos: 'adjective', definition: 'Generous or forgiving, especially toward a rival or less powerful person.', example: 'The champion was magnanimous in victory, praising her opponent’s resilience.', mastered: true },
+            { id: 'v15', term: 'mitigate', pos: 'verb', definition: 'To make less severe, serious, or painful; to alleviate.', example: 'Proper insulation helps mitigate heat loss during winter experiments.', mastered: true },
+            { id: 'v16', term: 'obsequious', pos: 'adjective', definition: 'Obedient or attentive to an excessive or servile degree.', example: 'The obsequious assistant agreed with every flawed suggestion the director made.', mastered: false },
+            { id: 'v17', term: 'pragmatic', pos: 'adjective', definition: 'Dealing with things sensibly and realistically based on practical considerations.', example: 'They took a pragmatic approach to budgeting their remaining exam prep hours.', mastered: true },
+            { id: 'v18', term: 'reticent', pos: 'adjective', definition: 'Not revealing one’s thoughts or feelings readily; reserved.', example: 'Though reticent during large lectures, he wrote deeply insightful essays.', mastered: false },
+            { id: 'v19', term: 'sycophant', pos: 'noun', definition: 'A person who acts obsequiously toward someone important in order to gain advantage.', example: 'A wise leader surrounds themselves with honest advisors rather than sycophants.', mastered: false },
+            { id: 'v20', term: 'vacillate', pos: 'verb', definition: 'To alternate or waver between different opinions or actions; to be indecisive.', example: 'She continued to vacillate between two competing essay topics until Tuesday.', mastered: false }
+        ];
+
+        const DEFAULT_APPS = [
+            {
+                id: 'modernity-final-studio',
+                title: 'Modernity Final Studio',
+                subject: 'Humanities & History',
+                status: 'Exam Prep',
+                mastery: 78,
+                url: '',
+                description: 'Comprehensive preparation for the 5-hour cumulative humanities final (King\'s Meadow Curriculum: Opportunities 1–9 & 12). Covers The Wellspring of Tradition, Reformation, Renaissance, Peace of Westphalia, French Revolution, Romanticism, Isaac Newton, George Grant, Adullam Strategy, William Carey, David Livingstone, Latitudinarianism, J. Hudson Taylor, and Charles Spurgeon.',
+                tags: ['Flashcards', 'Interactive Charts', 'Paragraph Answers', 'Final Exam Simulator']
+            },
+            {
+                id: 'sat-vocab-flashcards',
+                title: 'Weekly SAT Vocabulary Flashcards',
+                subject: 'SAT / English & Vocabulary',
+                status: 'Active',
+                mastery: 50,
+                url: '',
+                builtInDeck: true,
+                description: 'Definition-first interactive flashcard deck built from your weekly PrepScholar SAT vocabulary worksheets. Practice matching exact definitions to target terms with spaced mastery tracking.',
+                tags: ['Definition → Term', 'PrepScholar Lists', 'Bulk Word Import', '3D Flip Deck']
+            },
+            {
+                id: 'earlier-history-hub',
+                title: 'Earlier History Units Hub',
+                subject: 'Humanities & History',
+                status: 'Completed',
+                mastery: 92,
+                url: '',
+                description: 'Foundational units covering Ancient Civilizations, Classical Antiquity, Early Church Councils, Medieval Christendom, and primary source document walkthroughs prior to the Modernity sequence.',
+                tags: ['Timeline Drills', 'Primary Sources', 'Unit Quizzes']
+            },
+            {
+                id: 'physics-lab-studio',
+                title: 'Physics Lab & Mechanics Studio',
+                subject: 'Physics',
+                status: 'Active',
+                mastery: 72,
+                url: '',
+                description: 'Kinematics, acceleration due to gravity (g), net forces, terminal velocity & air resistance, significant figures verification, APA lab report formatting checklists, and interactive vector decomposition quizzes.',
+                tags: ['Formula Drills', 'Vector Quizzes', 'APA Lab Checklists', 'Sig-Fig Checker']
+            },
+            {
+                id: 'math-module-studio',
+                title: 'Math Module & Identity Studio',
+                subject: 'Mathematics',
+                status: 'Active',
+                mastery: 81,
+                url: '',
+                description: 'Algebraic inequalities, interval notation, quadratic vertex & intercept graphing, unit circle mastery, and trigonometric identity proofs with step-by-step walkthroughs and fill-in-the-blank practice.',
+                tags: ['Step-by-Step Walkthroughs', 'Fill-in-the-Blank', 'Trig Identities', 'Graphing']
+            },
+            {
+                id: 'literature-mla-hub',
+                title: 'Literature & MLA Analysis Hub',
+                subject: 'English & Literature',
+                status: 'Active',
+                mastery: 85,
+                url: '',
+                description: 'Thematic breakdowns, character arcs, and rhetorical analysis for The Great Gatsby, To Kill a Mockingbird, Narrative of the Life of Frederick Douglass, Up From Slavery, The Call of the Wild, and The Most Dangerous Game. Includes thesis builders & Purdue OWL MLA citation checks.',
+                tags: ['Essay Outlines', 'Purdue OWL MLA', 'Theme Matrices', 'Quote Bank']
+            }
+        ];
+
+        const DEFAULT_CHECKLIST = [
+            { id: 't1', text: 'Run 25-question Modernity Final Exam Simulator drill', done: false },
+            { id: 't2', text: 'Master 10 Definition → Term PrepScholar SAT vocab cards', done: false },
+            { id: 't3', text: 'Review Adullam Strategy & George Grant paragraph outline', done: true },
+            { id: 't4', text: 'Verify significant figures & APA citations on Physics Lab', done: false }
+        ];
+
+        // Default target date: 7 days from initial load at 9:00 AM
+        function getDefaultExamDate() {
+            const d = new Date();
+            d.setDate(d.getDate() + 7);
+            d.setHours(9, 0, 0, 0);
+            // Format to YYYY-MM-DDTHH:MM for datetime-local
+            const pad = n => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+        }
+
+        let state = {
+            theme: 'dark',
+            apps: [],
+            vocabDeck: [],
+            checklist: [],
+            notes: '',
+            pomodorosCompleted: 0,
+            focusMinutesLogged: 0,
+            exam: {
+                title: '5-Hour Humanities Cumulative Final',
+                subtitle: "King's Meadow Opps 1–9 & 12",
+                datetime: getDefaultExamDate()
+            }
+        };
+
+        let activeFilter = 'All';
+        let searchQuery = '';
+
+        // ==========================================
+        // INITIALIZATION & PERSISTENCE
+        // ==========================================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        ...state,
+                        ...parsed,
+                        apps: Array.isArray(parsed.apps) && parsed.apps.length > 0 ? parsed.apps : JSON.parse(JSON.stringify(DEFAULT_APPS)),
+                        vocabDeck: Array.isArray(parsed.vocabDeck) && parsed.vocabDeck.length > 0 ? parsed.vocabDeck : JSON.parse(JSON.stringify(DEFAULT_SAT_VOCAB)),
+                        checklist: Array.isArray(parsed.checklist) ? parsed.checklist : JSON.parse(JSON.stringify(DEFAULT_CHECKLIST)),
+                        exam: parsed.exam || state.exam
+                    };
+                    // Ensure Weekly SAT Vocabulary Flashcards card exists for existing users upgrading
+                    if (!state.apps.some(a => a.id === 'sat-vocab-flashcards' || a.builtInDeck)) {
+                        const vocabCard = JSON.parse(JSON.stringify(DEFAULT_APPS.find(a => a.id === 'sat-vocab-flashcards')));
+                        state.apps.splice(1, 0, vocabCard);
+                    }
+                } else {
+                    state.apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+                    state.vocabDeck = JSON.parse(JSON.stringify(DEFAULT_SAT_VOCAB));
+                    state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+                    saveState();
+                }
+                syncVocabMasteryToCard(false);
+            } catch (e) {
+                console.error('Failed to load state from localStorage:', e);
+                state.apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+                state.vocabDeck = JSON.parse(JSON.stringify(DEFAULT_SAT_VOCAB));
+                state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save state:', e);
+                showToast('Warning: Unable to save changes to local browser storage.', 'error');
+            }
+        }
+
+        // ==========================================
+        // THEME MANAGEMENT
+        // ==========================================
+        function applyTheme() {
+            const html = document.documentElement;
+            if (state.theme === 'dark') {
+                html.classList.add('dark');
+            } else {
+                html.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            state.theme = state.theme === 'dark' ? 'light' : 'dark';
+            applyTheme();
+            saveState();
+        }
+
+        // ==========================================
+        // RENDERING: TELEMETRY & APP CARDS
+        // ==========================================
+        function getSubjectBadgeStyle(subject) {
+            switch (subject) {
+                case 'Humanities & History':
+                    return 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/20';
+                case 'SAT / English & Vocabulary':
+                    return 'bg-violet-500/10 text-violet-600 dark:text-violet-300 border-violet-500/20';
+                case 'Physics':
+                    return 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/20';
+                case 'Mathematics':
+                    return 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/20';
+                case 'English & Literature':
+                    return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/20';
+                default:
+                    return 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border-indigo-500/20';
+            }
+        }
+
+        function getStatusBadgeStyle(status) {
+            switch (status) {
+                case 'Exam Prep':
+                    return 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border-rose-500/20';
+                case 'Completed':
+                    return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/20';
+                default: // Active
+                    return 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border-sky-500/20';
+            }
+        }
+
+        function getMasteryBarColor(val) {
+            if (val >= 85) return 'from-emerald-500 to-teal-400';
+            if (val >= 60) return 'from-indigo-500 to-cyan-400';
+            return 'from-amber-500 to-orange-400';
+        }
+
+        function updateTelemetry() {
+            const total = state.apps.length;
+            const linked = state.apps.filter(a => (a.url && a.url.trim() !== '') || a.builtInDeck).length;
+            const examPrep = state.apps.filter(a => a.status === 'Exam Prep').length;
+            const avgMastery = total > 0
+                ? Math.round(state.apps.reduce((sum, a) => sum + Number(a.mastery || 0), 0) / total)
+                : 0;
+
+            document.getElementById('stat-avg-mastery').textContent = `${avgMastery}%`;
+            document.getElementById('stat-avg-bar').style.width = `${avgMastery}%`;
+            document.getElementById('stat-total-apps').textContent = total;
+            document.getElementById('stat-linked-apps').textContent = `${linked} ready`;
+            document.getElementById('stat-exam-prep').textContent = examPrep;
+            document.getElementById('stat-pomodoros').textContent = state.pomodorosCompleted;
+            document.getElementById('stat-focus-mins').textContent = `${state.focusMinutesLogged} mins logged`;
+        }
+
+        function renderApps() {
+            const grid = document.getElementById('apps-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            const filtered = state.apps.filter(app => {
+                const matchesCategory = activeFilter === 'All' || app.subject === activeFilter;
+                const q = searchQuery.toLowerCase().trim();
+                const matchesSearch = !q ||
+                    app.title.toLowerCase().includes(q) ||
+                    app.description.toLowerCase().includes(q) ||
+                    app.subject.toLowerCase().includes(q) ||
+                    (app.tags && app.tags.some(t => t.toLowerCase().includes(q)));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                updateTelemetry();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(app => {
+                const hasUrl = app.url && app.url.trim() !== '';
+                const isBuiltInVocab = Boolean(app.builtInDeck || app.id === 'sat-vocab-flashcards');
+                const tagsHtml = (app.tags || []).map(tag => 
+                    `<span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200/60 dark:border-slate-700/60">${escapeHTML(tag)}</span>`
+                ).join('');
+
+                let primaryActionHtml = '';
+                if (isBuiltInVocab) {
+                    primaryActionHtml = `
+                        <button onclick="openVocabStudio()" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-violet-600 hover:bg-violet-500 text-white shadow-sm shadow-violet-600/20 transition active:scale-[0.99]">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                            <span>Open Built-In Deck (${state.vocabDeck.length})</span>
+                        </button>
+                        ${hasUrl ? `
+                            <a href="${escapeHTML(app.url)}" target="_blank" rel="noopener noreferrer" title="Open External Canvas Link" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/60 dark:border-indigo-500/30 transition inline-flex items-center gap-1">
+                                <span>Canvas</span>
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                            </a>
+                        ` : ''}
+                    `;
+                } else if (hasUrl) {
+                    primaryActionHtml = `
+                        <a href="${escapeHTML(app.url)}" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/20 transition active:scale-[0.99]">
+                            <span>Launch App</span>
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        </a>
+                    `;
+                } else {
+                    primaryActionHtml = `
+                        <button onclick="openEditAppModal('${app.id}', true)" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 dark:bg-slate-800 dark:hover:bg-indigo-500/20 dark:text-slate-200 dark:hover:text-indigo-300 border border-slate-200/80 dark:border-slate-700/80 transition">
+                            <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                            <span>Set App URL to Launch</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                <article class="group flex flex-col justify-between p-5 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200/80 dark:border-slate-800/80 hover:border-indigo-400/60 dark:hover:border-indigo-500/50 shadow-sm hover:shadow-md transition-all duration-200">
+                    <div>
+                        <!-- Top Badges Row -->
+                        <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${getSubjectBadgeStyle(app.subject)}">
+                                ${escapeHTML(app.subject)}
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${getStatusBadgeStyle(app.status)}">
+                                    ${escapeHTML(app.status)}
+                                </span>
+                                <button onclick="openEditAppModal('${app.id}')" title="Edit Studio & Link URL" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Title & Description -->
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                            ${escapeHTML(app.title)}
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed line-clamp-3">
+                            ${escapeHTML(app.description)}
+                        </p>
+
+                        <!-- Feature Tags -->
+                        <div class="flex flex-wrap gap-1.5 mt-3.5">
+                            ${tagsHtml}
+                        </div>
+                    </div>
+
+                    <!-- Bottom Mastery & Action Controls -->
+                    <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 space-y-3.5">
+                        <!-- Interactive Mastery Slider -->
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="font-medium text-slate-500 dark:text-slate-400">Subject Mastery</span>
+                                <span id="mastery-label-${app.id}" class="font-mono font-bold text-slate-800 dark:text-slate-200">${app.mastery}%</span>
+                            </div>
+                            <div class="relative flex items-center">
+                                <input type="range" min="0" max="100" value="${app.mastery}" 
+                                    oninput="updateCardMastery('${app.id}', this.value)"
+                                    class="w-full bg-slate-200 dark:bg-slate-800 rounded-lg z-10">
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full -mt-2.5 overflow-hidden pointer-events-none">
+                                <div id="mastery-fill-${app.id}" class="h-full bg-gradient-to-r ${getMasteryBarColor(app.mastery)} rounded-full transition-all duration-150" style="width: ${app.mastery}%"></div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex items-center gap-2">
+                            ${primaryActionHtml}
+                            <button onclick="openEditAppModal('${app.id}')" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                                Edit
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
+
+            updateTelemetry();
+        }
+
+        function updateCardMastery(id, value) {
+            const numVal = parseInt(value, 10);
+            const app = state.apps.find(a => a.id === id);
+            if (app) {
+                app.mastery = numVal;
+                const label = document.getElementById(`mastery-label-${id}`);
+                const fill = document.getElementById(`mastery-fill-${id}`);
+                if (label) label.textContent = `${numVal}%`;
+                if (fill) {
+                    fill.style.width = `${numVal}%`;
+                    fill.className = `h-full bg-gradient-to-r ${getMasteryBarColor(numVal)} rounded-full transition-all duration-150`;
+                }
+                updateTelemetry();
+                saveState();
+            }
+        }
+
+        // ==========================================
+        // FILTER & SEARCH LOGIC
+        // ==========================================
+        document.querySelectorAll('.filter-pill').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-pill').forEach(b => {
+                    b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm', 'font-semibold');
+                    b.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800', 'font-medium');
+                });
+                btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm', 'font-semibold');
+                btn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800', 'font-medium');
+                
+                activeFilter = btn.getAttribute('data-filter');
+                renderApps();
+            });
+        });
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            if (searchQuery.length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderApps();
+        });
+
+        function clearSearch() {
+            searchQuery = '';
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            renderApps();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            const allBtn = document.querySelector('.filter-pill[data-filter="All"]');
+            if (allBtn) allBtn.click();
+        }
+
+        // ==========================================
+        // ADD / EDIT STUDIO MODAL
+        // ==========================================
+        function openAddAppModal() {
+            document.getElementById('modal-title').textContent = 'Add New Study Studio';
+            document.getElementById('form-app-id').value = '';
+            document.getElementById('form-title').value = '';
+            document.getElementById('form-subject').value = 'Humanities & History';
+            document.getElementById('form-status').value = 'Active';
+            document.getElementById('form-url').value = '';
+            document.getElementById('form-mastery').value = 0;
+            document.getElementById('form-mastery-val').textContent = '0%';
+            document.getElementById('form-description').value = '';
+            document.getElementById('form-tags').value = '';
+            document.getElementById('delete-app-btn').classList.add('hidden');
+            
+            document.getElementById('app-modal').classList.remove('hidden');
+            document.getElementById('form-title').focus();
+        }
+
+        function openEditAppModal(id, focusUrl = false) {
+            const app = state.apps.find(a => a.id === id);
+            if (!app) return;
+
+            document.getElementById('modal-title').textContent = 'Edit Study Studio & Link';
+            document.getElementById('form-app-id').value = app.id;
+            document.getElementById('form-title').value = app.title;
+            document.getElementById('form-subject').value = app.subject;
+            document.getElementById('form-status').value = app.status;
+            document.getElementById('form-url').value = app.url || '';
+            document.getElementById('form-mastery').value = app.mastery;
+            document.getElementById('form-mastery-val').textContent = `${app.mastery}%`;
+            document.getElementById('form-description').value = app.description || '';
+            document.getElementById('form-tags').value = (app.tags || []).join(', ');
+            document.getElementById('delete-app-btn').classList.remove('hidden');
+
+            document.getElementById('app-modal').classList.remove('hidden');
+            if (focusUrl) {
+                setTimeout(() => document.getElementById('form-url').focus(), 50);
+            }
+        }
+
+        function closeAppModal() {
+            document.getElementById('app-modal').classList.add('hidden');
+        }
+
+        function saveAppForm(event) {
+            event.preventDefault();
+            const id = document.getElementById('form-app-id').value;
+            const title = document.getElementById('form-title').value.trim();
+            const subject = document.getElementById('form-subject').value;
+            const status = document.getElementById('form-status').value;
+            const url = document.getElementById('form-url').value.trim();
+            const mastery = parseInt(document.getElementById('form-mastery').value, 10);
+            const description = document.getElementById('form-description').value.trim();
+            const tagsRaw = document.getElementById('form-tags').value;
+            const tags = tagsRaw.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+            if (!title) return;
+
+            if (id) {
+                // Update existing
+                const index = state.apps.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    state.apps[index] = {
+                        ...state.apps[index],
+                        title, subject, status, url, mastery, description, tags
+                    };
+                    showToast(`Updated "${title}"`, 'success');
+                }
+            } else {
+                // Create new
+                const newApp = {
+                    id: 'studio-' + Date.now(),
+                    title, subject, status, url, mastery, description, tags
+                };
+                state.apps.unshift(newApp);
+                showToast(`Added "${title}" to Command Center`, 'success');
+            }
+
+            saveState();
+            renderApps();
+            closeAppModal();
+        }
+
+        function deleteCurrentApp() {
+            const id = document.getElementById('form-app-id').value;
+            if (!id) return;
+            const app = state.apps.find(a => a.id === id);
+            state.apps = state.apps.filter(a => a.id !== id);
+            saveState();
+            renderApps();
+            closeAppModal();
+            showToast(`Removed "${app ? app.title : 'Studio'}"`, 'info');
+        }
+
+        // ==========================================
+        // POMODORO FOCUS TIMER (25/5 & 50/10)
+        // ==========================================
+        let timerState = {
+            mode: 'standard', // 'standard' (25/5) or 'marathon' (50/10)
+            focusMins: 25,
+            breakMins: 5,
+            isFocus: true,
+            secondsLeft: 25 * 60,
+            running: false,
+            intervalId: null
+        };
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60);
+            const s = secs % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            const formatted = formatTime(timerState.secondsLeft);
+            document.getElementById('timer-display').textContent = formatted;
+            document.getElementById('mini-timer-badge').textContent = formatted;
+            document.getElementById('timer-phase-label').textContent = timerState.isFocus ? 'Focus Session' : 'Recovery Break';
+            document.getElementById('timer-phase-label').className = timerState.isFocus
+                ? 'text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-1'
+                : 'text-[11px] font-semibold uppercase tracking-widest text-emerald-600 dark:text-emerald-400 mb-1';
+        }
+
+        function setTimerPreset(focusM, breakM, modeName) {
+            pauseTimer();
+            timerState.mode = modeName;
+            timerState.focusMins = focusM;
+            timerState.breakMins = breakM;
+            timerState.isFocus = true;
+            timerState.secondsLeft = focusM * 60;
+
+            // Update preset button styles
+            const stdBtn = document.getElementById('preset-standard');
+            const marBtn = document.getElementById('preset-marathon');
+            if (modeName === 'standard') {
+                stdBtn.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300 font-semibold transition';
+                marBtn.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            } else {
+                marBtn.className = 'px-2 py-1 rounded-md bg-white dark:bg-slate-700 shadow-sm text-indigo-600 dark:text-indigo-300 font-semibold transition';
+                stdBtn.className = 'px-2 py-1 rounded-md text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition';
+            }
+
+            updateTimerDisplay();
+        }
+
+        function toggleTimer() {
+            if (timerState.running) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerState.running) return;
+            timerState.running = true;
+            document.getElementById('timer-btn-text').textContent = 'Pause';
+            document.getElementById('timer-start-btn').classList.replace('bg-indigo-600', 'bg-amber-600');
+            document.getElementById('timer-start-btn').classList.replace('hover:bg-indigo-500', 'hover:bg-amber-500');
+
+            timerState.intervalId = setInterval(() => {
+                if (timerState.secondsLeft > 0) {
+                    timerState.secondsLeft--;
+                    updateTimerDisplay();
+                } else {
+                    completeTimerPhase();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            timerState.running = false;
+            clearInterval(timerState.intervalId);
+            document.getElementById('timer-btn-text').textContent = 'Resume';
+            document.getElementById('timer-start-btn').classList.replace('bg-amber-600', 'bg-indigo-600');
+            document.getElementById('timer-start-btn').classList.replace('hover:bg-amber-500', 'hover:bg-indigo-500');
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            document.getElementById('timer-btn-text').textContent = 'Start Focus';
+            timerState.secondsLeft = (timerState.isFocus ? timerState.focusMins : timerState.breakMins) * 60;
+            updateTimerDisplay();
+        }
+
+        function switchTimerPhase() {
+            pauseTimer();
+            timerState.isFocus = !timerState.isFocus;
+            document.getElementById('timer-btn-text').textContent = timerState.isFocus ? 'Start Focus' : 'Start Break';
+            timerState.secondsLeft = (timerState.isFocus ? timerState.focusMins : timerState.breakMins) * 60;
+            updateTimerDisplay();
+        }
+
+        function completeTimerPhase() {
+            pauseTimer();
+            playCompletionChime();
+            if (timerState.isFocus) {
+                state.pomodorosCompleted += 1;
+                state.focusMinutesLogged += timerState.focusMins;
+                saveState();
+                updateTelemetry();
+                showToast(`Focus session complete! +${timerState.focusMins} mins logged.`, 'success');
+            } else {
+                showToast('Break complete! Ready for the next study block.', 'info');
+            }
+            switchTimerPhase();
+        }
+
+        function playCompletionChime() {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+                osc.frequency.setValueAtTime(880, ctx.currentTime + 0.15); // A5
+                gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.6);
+            } catch (e) {
+                // Audio context blocked or unavailable
+            }
+        }
+
+        // ==========================================
+        // CHECKLIST & ROCKETBOOK SCRATCHPAD
+        // ==========================================
+        function renderChecklist() {
+            const list = document.getElementById('checklist-items');
+            const counter = document.getElementById('checklist-counter');
+            const doneCount = state.checklist.filter(i => i.done).length;
+            counter.textContent = `${doneCount}/${state.checklist.length}`;
+
+            if (state.checklist.length === 0) {
+                list.innerHTML = `<li class="text-xs text-slate-400 text-center py-3">No study tasks queued.</li>`;
+                return;
+            }
+
+            list.innerHTML = state.checklist.map(item => `
+                <li class="flex items-start justify-between gap-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/50 dark:border-slate-800/70 group">
+                    <label class="flex items-start gap-2.5 cursor-pointer flex-1 min-w-0">
+                        <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${item.id}')" class="mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                        <span class="text-xs leading-snug break-words ${item.done ? 'line-through text-slate-400' : 'text-slate-700 dark:text-slate-200'}">${escapeHTML(item.text)}</span>
+                    </label>
+                    <button onclick="deleteChecklistItem('${item.id}')" class="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 transition p-0.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </li>
+            `).join('');
+        }
+
+        function addChecklistItem(e) {
+            e.preventDefault();
+            const input = document.getElementById('new-task-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            state.checklist.unshift({
+                id: 'task-' + Date.now(),
+                text,
+                done: false
+            });
+            input.value = '';
+            saveState();
+            renderChecklist();
+        }
+
+        function toggleChecklistItem(id) {
+            const item = state.checklist.find(i => i.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveState();
+                renderChecklist();
+            }
+        }
+
+        function deleteChecklistItem(id) {
+            state.checklist = state.checklist.filter(i => i.id !== id);
+            saveState();
+            renderChecklist();
+        }
+
+        // Scratchpad auto-save
+        const scratchpad = document.getElementById('scratchpad-textarea');
+        let noteSaveTimeout;
+        scratchpad.addEventListener('input', () => {
+            state.notes = scratchpad.value;
+            clearTimeout(noteSaveTimeout);
+            noteSaveTimeout = setTimeout(() => {
+                saveState();
+                const indicator = document.getElementById('notes-saved-indicator');
+                indicator.classList.remove('opacity-0');
+                setTimeout(() => indicator.classList.add('opacity-0'), 1500);
+            }, 400);
+        });
+
+        function copyScratchpad() {
+            scratchpad.select();
+            try {
+                document.execCommand('copy');
+                showToast('Notes copied to clipboard!', 'success');
+            } catch (e) {
+                showToast('Could not copy notes.', 'error');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        // ==========================================
+        // EXAM COUNTDOWN WIDGET
+        // ==========================================
+        function updateExamCountdown() {
+            document.getElementById('exam-title-display').textContent = state.exam.title;
+            document.getElementById('exam-date-subtitle').firstElementChild.textContent = state.exam.subtitle || '';
+
+            const target = new Date(state.exam.datetime);
+            if (isNaN(target.getTime())) return;
+
+            document.getElementById('exam-date-label').textContent = target.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+            const now = new Date();
+            const diff = target - now;
+
+            if (diff <= 0) {
+                document.getElementById('cd-days').textContent = '00';
+                document.getElementById('cd-hours').textContent = '00';
+                document.getElementById('cd-mins').textContent = '00';
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / 1000 / 60) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        }
+
+        function openEditExamModal() {
+            document.getElementById('exam-name-input').value = state.exam.title;
+            document.getElementById('exam-sub-input').value = state.exam.subtitle || '';
+            document.getElementById('exam-datetime-input').value = state.exam.datetime;
+            document.getElementById('exam-modal').classList.remove('hidden');
+        }
+
+        function closeExamModal() {
+            document.getElementById('exam-modal').classList.add('hidden');
+        }
+
+        function saveExamSettings(e) {
+            e.preventDefault();
+            state.exam.title = document.getElementById('exam-name-input').value.trim();
+            state.exam.subtitle = document.getElementById('exam-sub-input').value.trim();
+            state.exam.datetime = document.getElementById('exam-datetime-input').value;
+            saveState();
+            updateExamCountdown();
+            closeExamModal();
+            showToast('Exam countdown updated.', 'success');
+        }
+
+        // ==========================================
+        // DRAWER SCROLL / FOCUS SHORTCUT
+        // ==========================================
+        function toggleStudyDrawer() {
+            const sidebar = document.getElementById('study-tools-sidebar');
+            sidebar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            sidebar.classList.add('ring-2', 'ring-indigo-500', 'rounded-2xl');
+            setTimeout(() => sidebar.classList.remove('ring-2', 'ring-indigo-500', 'rounded-2xl'), 1200);
+        }
+
+        // ==========================================
+        // BACKUP: EXPORT / IMPORT / RESET
+        // ==========================================
+        function toggleBackupMenu() {
+            const dd = document.getElementById('backup-dropdown');
+            dd.classList.toggle('hidden');
+        }
+
+        // Close backup dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('backup-dropdown');
+            if (!dd.classList.contains('hidden') && !e.target.closest('#backup-dropdown') && !e.target.closest('button[onclick="toggleBackupMenu()"]')) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        function exportDataJSON() {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const dataStr = JSON.stringify(state, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStamp = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `academic-command-center-backup-${dateStamp}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON exported successfully.', 'success');
+        }
+
+        function importDataJSON(event) {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.apps)) {
+                        state = { ...state, ...imported };
+                        saveState();
+                        applyTheme();
+                        renderApps();
+                        renderChecklist();
+                        scratchpad.value = state.notes || '';
+                        updateExamCountdown();
+                        showToast('Study Hub backup restored!', 'success');
+                    } else {
+                        showToast('Invalid backup file format.', 'error');
+                    }
+                } catch (err) {
+                    showToast('Error reading JSON backup file.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function openResetConfirmModal() {
+            document.getElementById('backup-dropdown').classList.add('hidden');
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state.apps = JSON.parse(JSON.stringify(DEFAULT_APPS));
+            state.vocabDeck = JSON.parse(JSON.stringify(DEFAULT_SAT_VOCAB));
+            state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+            state.notes = '';
+            state.pomodorosCompleted = 0;
+            state.focusMinutesLogged = 0;
+            state.exam = {
+                title: '5-Hour Humanities Cumulative Final',
+                subtitle: "King's Meadow Opps 1–9 & 12",
+                datetime: getDefaultExamDate()
+            };
+            syncVocabMasteryToCard(false);
+            saveState();
+            renderApps();
+            renderChecklist();
+            scratchpad.value = '';
+            updateExamCountdown();
+            closeResetConfirmModal();
+            showToast('Default curriculum & SAT vocab deck restored.', 'info');
+        }
+
+        // ==========================================
+        // BUILT-IN DEFINITION-FIRST SAT VOCAB STUDIO
+        // ==========================================
+        let vocabStudioState = {
+            direction: 'def-first', // 'def-first' or 'term-first'
+            filter: 'all',          // 'all' or 'review'
+            currentIndex: 0,
+            isFlipped: false,
+            activeList: []
+        };
+
+        function syncVocabMasteryToCard(shouldRender = true) {
+            const total = state.vocabDeck.length;
+            const masteredCount = state.vocabDeck.filter(w => w.mastered).length;
+            const pct = total > 0 ? Math.round((masteredCount / total) * 100) : 0;
+
+            const pill = document.getElementById('vocab-mastery-pill');
+            if (pill) {
+                pill.textContent = `${pct}% Mastered (${masteredCount}/${total})`;
+            }
+
+            const card = state.apps.find(a => a.id === 'sat-vocab-flashcards' || a.builtInDeck);
+            if (card) {
+                card.mastery = pct;
+            }
+            if (shouldRender) {
+                renderApps();
+            }
+        }
+
+        function rebuildActiveVocabList(preserveId = null) {
+            if (vocabStudioState.filter === 'review') {
+                vocabStudioState.activeList = state.vocabDeck.filter(w => !w.mastered);
+            } else {
+                vocabStudioState.activeList = [...state.vocabDeck];
+            }
+
+            if (preserveId) {
+                const idx = vocabStudioState.activeList.findIndex(w => w.id === preserveId);
+                vocabStudioState.currentIndex = idx !== -1 ? idx : 0;
+            } else if (vocabStudioState.currentIndex >= vocabStudioState.activeList.length) {
+                vocabStudioState.currentIndex = Math.max(0, vocabStudioState.activeList.length - 1);
+            }
+
+            document.getElementById('vcount-all').textContent = state.vocabDeck.length;
+            document.getElementById('vcount-review').textContent = state.vocabDeck.filter(w => !w.mastered).length;
+        }
+
+        function openVocabStudio() {
+            vocabStudioState.isFlipped = false;
+            rebuildActiveVocabList();
+            syncVocabMasteryToCard(false);
+            renderVocabCard();
+            document.getElementById('vocab-studio-modal').classList.remove('hidden');
+        }
+
+        function closeVocabStudio() {
+            document.getElementById('vocab-studio-modal').classList.add('hidden');
+        }
+
+        function setVocabDirection(dir) {
+            vocabStudioState.direction = dir;
+            vocabStudioState.isFlipped = false;
+
+            const defBtn = document.getElementById('dir-def-first');
+            const termBtn = document.getElementById('dir-term-first');
+            if (dir === 'def-first') {
+                defBtn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-semibold shadow-sm transition';
+                termBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition';
+            } else {
+                termBtn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-300 font-semibold shadow-sm transition';
+                defBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition';
+            }
+            renderVocabCard();
+        }
+
+        function setVocabFilter(filterType) {
+            vocabStudioState.filter = filterType;
+            vocabStudioState.currentIndex = 0;
+            vocabStudioState.isFlipped = false;
+
+            const allBtn = document.getElementById('vfilter-all');
+            const revBtn = document.getElementById('vfilter-review');
+            if (filterType === 'all') {
+                allBtn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm transition';
+                revBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition';
+            } else {
+                revBtn.className = 'px-2.5 py-1 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold shadow-sm transition';
+                allBtn.className = 'px-2.5 py-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium transition';
+            }
+            rebuildActiveVocabList();
+            renderVocabCard();
+        }
+
+        function shuffleVocabDeck() {
+            for (let i = vocabStudioState.activeList.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [vocabStudioState.activeList[i], vocabStudioState.activeList[j]] = [vocabStudioState.activeList[j], vocabStudioState.activeList[i]];
+            }
+            vocabStudioState.currentIndex = 0;
+            vocabStudioState.isFlipped = false;
+            renderVocabCard();
+            showToast('Vocabulary deck shuffled.', 'info');
+        }
+
+        function renderVocabCard() {
+            const cardInner = document.getElementById('vocab-card-inner');
+            if (vocabStudioState.isFlipped) {
+                cardInner.classList.add('rotate-y-180');
+            } else {
+                cardInner.classList.remove('rotate-y-180');
+            }
+
+            const list = vocabStudioState.activeList;
+            const counterEl = document.getElementById('vocab-card-counter');
+            const statusBadge = document.getElementById('vocab-card-status-badge');
+
+            if (list.length === 0) {
+                counterEl.textContent = '0 cards in this view';
+                statusBadge.textContent = 'All Caught Up';
+                statusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300';
+                document.getElementById('vocab-front-label').textContent = 'Deck Complete';
+                document.getElementById('vocab-front-pos').textContent = '';
+                document.getElementById('vocab-front-text').textContent = 'Every word in this filter is mastered! Switch back to "All" or import next week’s list.';
+                document.getElementById('vocab-back-label').textContent = 'Great Work';
+                document.getElementById('vocab-back-pos').textContent = '';
+                document.getElementById('vocab-back-main').textContent = '100% Reviewed';
+                document.getElementById('vocab-back-example').textContent = '';
+                return;
+            }
+
+            const card = list[vocabStudioState.currentIndex];
+            counterEl.textContent = `Card ${vocabStudioState.currentIndex + 1} of ${list.length}`;
+
+            if (card.mastered) {
+                statusBadge.textContent = 'Mastered ✓';
+                statusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-300';
+            } else {
+                statusBadge.textContent = 'Needs Review';
+                statusBadge.className = 'px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300';
+            }
+
+            const posText = card.pos || 'SAT term';
+            document.getElementById('vocab-front-pos').textContent = posText;
+            document.getElementById('vocab-back-pos').textContent = posText;
+            document.getElementById('vocab-back-example').textContent = card.example ? `"${card.example}"` : '';
+
+            if (vocabStudioState.direction === 'def-first') {
+                document.getElementById('vocab-front-label').textContent = 'Definition Prompt';
+                document.getElementById('vocab-front-text').textContent = card.definition;
+                document.getElementById('vocab-back-label').textContent = 'Target SAT Term';
+                document.getElementById('vocab-back-main').textContent = card.term;
+            } else {
+                document.getElementById('vocab-front-label').textContent = 'Target SAT Term';
+                document.getElementById('vocab-front-text').textContent = card.term;
+                document.getElementById('vocab-back-label').textContent = 'Exact Definition';
+                document.getElementById('vocab-back-main').textContent = card.definition;
+            }
+        }
+
+        function flipVocabCard() {
+            if (vocabStudioState.activeList.length === 0) return;
+            vocabStudioState.isFlipped = !vocabStudioState.isFlipped;
+            renderVocabCard();
+        }
+
+        function nextVocabCard() {
+            if (vocabStudioState.activeList.length === 0) return;
+            vocabStudioState.isFlipped = false;
+            vocabStudioState.currentIndex = (vocabStudioState.currentIndex + 1) % vocabStudioState.activeList.length;
+            renderVocabCard();
+        }
+
+        function prevVocabCard() {
+            if (vocabStudioState.activeList.length === 0) return;
+            vocabStudioState.isFlipped = false;
+            vocabStudioState.currentIndex = (vocabStudioState.currentIndex - 1 + vocabStudioState.activeList.length) % vocabStudioState.activeList.length;
+            renderVocabCard();
+        }
+
+        function markVocabCardStatus(isMastered) {
+            if (vocabStudioState.activeList.length === 0) return;
+            const currentCard = vocabStudioState.activeList[vocabStudioState.currentIndex];
+            const deckItem = state.vocabDeck.find(w => w.id === currentCard.id);
+            if (deckItem) {
+                deckItem.mastered = isMastered;
+            }
+
+            syncVocabMasteryToCard(true);
+            saveState();
+
+            if (vocabStudioState.filter === 'review' && isMastered) {
+                rebuildActiveVocabList();
+                vocabStudioState.isFlipped = false;
+                renderVocabCard();
+            } else {
+                rebuildActiveVocabList(currentCard.id);
+                nextVocabCard();
+            }
+        }
+
+        // Bulk Import Modal Controls
+        function openBulkVocabModal() {
+            document.getElementById('bulk-vocab-textarea').value = '';
+            document.getElementById('bulk-vocab-modal').classList.remove('hidden');
+            setTimeout(() => document.getElementById('bulk-vocab-textarea').focus(), 50);
+        }
+
+        function closeBulkVocabModal() {
+            document.getElementById('bulk-vocab-modal').classList.add('hidden');
+        }
+
+        function processBulkVocabImport(mode) {
+            const rawText = document.getElementById('bulk-vocab-textarea').value.trim();
+            const format = document.getElementById('bulk-import-format').value;
+            if (!rawText) {
+                showToast('Paste at least one line of vocabulary first.', 'error');
+                return;
+            }
+
+            const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const parsedWords = [];
+
+            lines.forEach((line, idx) => {
+                let term = '';
+                let definition = '';
+                let pos = '';
+
+                if (line.includes('|')) {
+                    const parts = line.split('|').map(p => p.trim());
+                    if (format === 'def-term') {
+                        definition = parts[0] || '';
+                        term = parts[1] || '';
+                        pos = parts[2] || '';
+                    } else {
+                        term = parts[0] || '';
+                        definition = parts[1] || '';
+                        pos = parts[2] || '';
+                    }
+                } else if (line.includes(' - ') || line.includes(' – ') || line.includes(':')) {
+                    const sepMatch = line.match(/\s[-–]\s|:\s*/);
+                    if (sepMatch) {
+                        const splitIdx = sepMatch.index;
+                        const first = line.slice(0, splitIdx).trim();
+                        const second = line.slice(splitIdx + sepMatch[0].length).trim();
+                        if (format === 'def-term') {
+                            definition = first;
+                            term = second;
+                        } else {
+                            term = first;
+                            definition = second;
+                        }
+                    }
+                }
+
+                if (term && definition) {
+                    parsedWords.push({
+                        id: `vocab-${Date.now()}-${idx}`,
+                        term,
+                        definition,
+                        pos,
+                        example: '',
+                        mastered: false
+                    });
+                }
+            });
+
+            if (parsedWords.length === 0) {
+                showToast('Could not parse lines. Use "Definition | Term" or "Term - Definition".', 'error');
+                return;
+            }
+
+            if (mode === 'replace') {
+                state.vocabDeck = parsedWords;
+            } else {
+                state.vocabDeck = [...parsedWords, ...state.vocabDeck];
+            }
+
+            vocabStudioState.currentIndex = 0;
+            vocabStudioState.isFlipped = false;
+            rebuildActiveVocabList();
+            syncVocabMasteryToCard(true);
+            saveState();
+            renderVocabCard();
+            closeBulkVocabModal();
+            showToast(`Imported ${parsedWords.length} vocabulary cards!`, 'success');
+        }
+
+        function resetDefaultVocabDeck() {
+            state.vocabDeck = JSON.parse(JSON.stringify(DEFAULT_SAT_VOCAB));
+            vocabStudioState.currentIndex = 0;
+            vocabStudioState.isFlipped = false;
+            rebuildActiveVocabList();
+            syncVocabMasteryToCard(true);
+            saveState();
+            renderVocabCard();
+            closeBulkVocabModal();
+            showToast('Restored 20 PrepScholar SAT vocabulary cards.', 'info');
+        }
+
+        // Keyboard Shortcuts when Vocab Studio Modal is active
+        document.addEventListener('keydown', (e) => {
+            const studioModal = document.getElementById('vocab-studio-modal');
+            const bulkModal = document.getElementById('bulk-vocab-modal');
+            if (studioModal.classList.contains('hidden') || !bulkModal.classList.contains('hidden')) return;
+            if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                flipVocabCard();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                nextVocabCard();
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                prevVocabCard();
+            } else if (e.key === '1') {
+                markVocabCardStatus(false);
+            } else if (e.key === '2') {
+                markVocabCardStatus(true);
+            } else if (e.code === 'Escape') {
+                closeVocabStudio();
+            }
+        });
+
+        // ==========================================
+        // UTILITIES: ESCAPE HTML & TOASTS
+        // ==========================================
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700'
+            };
+
+            toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border flex items-center gap-2 transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==========================================
+        // BOOTSTRAP APP
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyTheme();
+            renderApps();
+            renderChecklist();
+            scratchpad.value = state.notes || '';
+            updateExamCountdown();
+            setInterval(updateExamCountdown, 30000);
+        });
+    </script>
+</body>
+</html>
